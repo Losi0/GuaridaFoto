@@ -4,3 +4,6 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # El ID de proyecto y el dataset de Sanity son públicos (están en el código del panel),
+  # así que el escáner de secretos no debe tratarlos como claves. RESEND_API_KEY sí se sigue escaneando.
+  SECRETS_SCAN_OMIT_KEYS = "SANITY_PROJECT_ID,SANITY_DATASET"
