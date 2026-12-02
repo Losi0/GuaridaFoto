@@ -3,8 +3,18 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 import { contenidoEjemplo } from '../data/ejemplo';
 import type { Contenido, Foto } from './types';
 
-const projectId = import.meta.env.SANITY_PROJECT_ID;
-const dataset = import.meta.env.SANITY_DATASET || 'production';
+// Limpia espacios y comillas que suelen colarse al copiar las variables en Netlify
+const limpiarVariable = (valor?: string) => (valor ?? '').trim().replace(/^["']|["']$/g, '').trim();
+
+const projectId = limpiarVariable(import.meta.env.SANITY_PROJECT_ID);
+const dataset = limpiarVariable(import.meta.env.SANITY_DATASET) || 'production';
+
+if (projectId && !/^[a-z0-9-]+$/.test(projectId)) {
+  throw new Error(
+    `La variable SANITY_PROJECT_ID tiene un valor inválido (${JSON.stringify(projectId)}). ` +
+      'Debe ser solo el ID del proyecto, por ejemplo 4pl784sf, sin espacios ni otros caracteres.',
+  );
+}
 
 /**
  * Devuelve el contenido del sitio. Si Sanity está configurado lo trae de ahí
