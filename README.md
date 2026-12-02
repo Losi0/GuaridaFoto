@@ -2,7 +2,7 @@
 
 Sitio web para un fotógrafo de animales de Montevideo: una página pensada para mostrar su trabajo y que la gente lo contacte. El fotógrafo administra las fotos, los textos, los precios y las preguntas frecuentes desde su propio panel, sin tocar código.
 
-> 🌐 Sitio publicado: _(se agrega cuando esté en Netlify)_
+> 🌐 Sitio publicado: **[guaridafotografia.netlify.app](https://guaridafotografia.netlify.app)**
 
 ## Funcionalidades
 
