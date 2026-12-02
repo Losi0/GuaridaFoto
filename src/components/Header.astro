@@ -1,0 +1,115 @@
+---
+const enlaces = [
+  { href: '#sobre-mi', texto: 'Sobre mí' },
+  { href: '#portfolio', texto: 'Portfolio' },
+  { href: '#servicios', texto: 'Sesiones' },
+  { href: '#preguntas', texto: 'Preguntas' },
+];
+---
+
+<header class="header" data-header>
+  <div class="contenedor header__fila">
+    <a href="#inicio" class="logo">Fotos <em>Guarida</em></a>
+    <button class="menu-boton" aria-expanded="false" aria-controls="menu" data-menu-boton>
+      <span class="visualmente-oculto">Abrir menú</span>
+      <span class="hamburguesa" aria-hidden="true"></span>
+    </button>
+    <nav id="menu" class="nav" data-menu>
+      {enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
+      <a href="#contacto" class="boton">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    color: var(--blanco-hueso);
+    transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+  }
+  .header.solido {
+    background: rgb(250 247 242 / 0.95);
+    backdrop-filter: blur(8px);
+    color: var(--marron-oscuro);
+    box-shadow: 0 1px 0 rgb(74 54 40 / 0.1);
+  }
+  .header__fila { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo {
+    font-family: var(--fuente-titulos);
+    font-size: 1.75rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .logo em { color: var(--beige); font-style: italic; }
+  .header.solido .logo em { color: var(--verde-seco-oscuro); }
+  .nav { display: flex; align-items: center; gap: 2rem; }
+  .nav a:not(.boton) { text-decoration: none; font-weight: 600; opacity: 0.9; }
+  .nav a:not(.boton):hover { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+  .nav .boton { padding: 0.55rem 1.3rem; }
+
+  .menu-boton { display: none; }
+
+  @media (max-width: 760px) {
+    .menu-boton {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+    .hamburguesa,
+    .hamburguesa::before,
+    .hamburguesa::after {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: currentColor;
+    }
+    .hamburguesa { position: relative; }
+    .hamburguesa::before { position: absolute; top: -7px; }
+    .hamburguesa::after { position: absolute; top: 7px; }
+    .nav {
+      position: absolute;
+      top: 72px;
+      inset-inline: 0;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding: 1.5rem;
+      background: var(--blanco-hueso);
+      color: var(--marron-oscuro);
+      box-shadow: var(--sombra);
+      display: none;
+    }
+    .nav.abierto { display: flex; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const boton = document.querySelector<HTMLButtonElement>('[data-menu-boton]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+
+  const actualizar = () =>
+    header.classList.toggle('solido', window.scrollY > 40 || menu.classList.contains('abierto'));
+  window.addEventListener('scroll', actualizar, { passive: true });
+  actualizar();
+
+  const cerrar = () => {
+    menu.classList.remove('abierto');
+    boton.setAttribute('aria-expanded', 'false');
+    actualizar();
+  };
+
+  boton.addEventListener('click', () => {
+    const abierto = menu.classList.toggle('abierto');
+    boton.setAttribute('aria-expanded', String(abierto));
+    actualizar();
+  });
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', cerrar));
+</script>

@@ -1,0 +1,35 @@
+---
+import { linkWhatsapp } from '../lib/enlaces';
+import Icono from './Icono.astro';
+
+interface Props { numero?: string }
+const link = linkWhatsapp(Astro.props.numero);
+---
+
+{link && (
+  <a href={link} target="_blank" rel="noopener" class="wa-flotante" aria-label="Escribime por WhatsApp">
+    <Icono nombre="whatsapp" tamano={30} />
+  </a>
+)}
+
+<style>
+  .wa-flotante {
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    box-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .wa-flotante:hover { transform: scale(1.08); box-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.45); }
+  @media (max-width: 520px) {
+    .wa-flotante { width: 54px; height: 54px; }
+  }
+</style>

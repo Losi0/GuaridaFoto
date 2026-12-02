@@ -1,0 +1,24 @@
+---
+import { siInstagram, siWhatsapp } from 'simple-icons';
+
+interface Props {
+  nombre: 'whatsapp' | 'instagram';
+  tamano?: number;
+  class?: string;
+}
+
+const iconos = { whatsapp: siWhatsapp, instagram: siInstagram };
+const { nombre, tamano = 22, class: clase } = Astro.props;
+---
+
+<svg
+  class={clase}
+  width={tamano}
+  height={tamano}
+  viewBox="0 0 24 24"
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={iconos[nombre].path} />
+</svg>

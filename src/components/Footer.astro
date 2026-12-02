@@ -1,0 +1,49 @@
+---
+import type { Contenido } from '../lib/types';
+import { linkInstagram, linkWhatsapp } from '../lib/enlaces';
+import Icono from './Icono.astro';
+
+interface Props { contacto: Contenido['contacto'] }
+const { contacto } = Astro.props;
+const anio = new Date().getFullYear();
+const whatsapp = linkWhatsapp(contacto.whatsapp);
+const instagram = linkInstagram(contacto.instagram);
+---
+
+<footer class="footer">
+  <div class="contenedor footer__fila">
+    <a href="#inicio" class="logo">Fotos <em>Guarida</em></a>
+    <div class="footer__redes">
+      {instagram && (
+        <a href={instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icono nombre="instagram" /></a>
+      )}
+      {whatsapp && (
+        <a href={whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Icono nombre="whatsapp" /></a>
+      )}
+    </div>
+    <p>© {anio} Fotos Guarida · Fotografía de animales{contacto.zona ? ` · ${contacto.zona}` : ''}</p>
+  </div>
+</footer>
+
+<style>
+  .footer { background: #34251b; color: var(--beige); padding-block: 2rem 2.5rem; }
+  .footer__fila { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
+  .logo { font-family: var(--fuente-titulos); font-size: 1.5rem; font-weight: 600; text-decoration: none; }
+  .logo em { color: var(--verde-seco); }
+  .footer__redes { display: flex; gap: 0.75rem; }
+  .footer__redes a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgb(232 220 200 / 0.3);
+    transition: background 0.2s, color 0.2s;
+  }
+  .footer__redes a:hover { background: var(--verde-seco); color: var(--blanco); border-color: var(--verde-seco); }
+  p { margin: 0; font-size: 0.9rem; opacity: 0.75; }
+
+  @media (max-width: 640px) {
+    .footer__fila { flex-direction: column; text-align: center; padding-bottom: 3.5rem; }
+  }
+</style>

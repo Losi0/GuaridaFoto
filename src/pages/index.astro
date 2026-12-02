@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import SobreMi from '../components/SobreMi.astro';
+import Portfolio from '../components/Portfolio.astro';
+import Servicios from '../components/Servicios.astro';
+import Contacto from '../components/Contacto.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Footer from '../components/Footer.astro';
+import WhatsappFlotante from '../components/WhatsappFlotante.astro';
+import { obtenerContenido } from '../lib/contenido';
+
+const contenido = await obtenerContenido();
+---
+
+<Layout imagen={contenido.hero.imagen.srcGrande ?? contenido.hero.imagen.src}>
+  <Header />
+  <main>
+    <Hero hero={contenido.hero} />
+    <SobreMi sobreMi={contenido.sobreMi} />
+    <Portfolio fotos={contenido.fotos} />
+    <Servicios texto={contenido.serviciosTexto} servicios={contenido.servicios} />
+    <Preguntas preguntas={contenido.preguntas} />
+    <Contacto contacto={contenido.contacto} servicios={contenido.servicios} />
+  </main>
+  <Footer contacto={contenido.contacto} />
+  <WhatsappFlotante numero={contenido.contacto.whatsapp} />
+</Layout>

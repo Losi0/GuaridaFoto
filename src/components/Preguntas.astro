@@ -1,0 +1,111 @@
+---
+import type { Contenido } from '../lib/types';
+
+interface Props { preguntas: Contenido['preguntas'] }
+const { preguntas } = Astro.props;
+
+// Datos estructurados para que Google pueda mostrar las preguntas en sus resultados
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: preguntas.map((p) => ({
+    '@type': 'Question',
+    name: p.pregunta,
+    acceptedAnswer: { '@type': 'Answer', text: p.respuesta.join('\n\n') },
+  })),
+};
+---
+
+<section id="preguntas" class="seccion seccion--beige">
+  <div class="contenedor preguntas">
+    <div class="encabezado">
+      <span class="etiqueta">Preguntas frecuentes</span>
+      <h2>Todo lo que querés saber antes de la sesión</h2>
+      <p>¿Te queda alguna otra duda? <a href="#contacto">Escribime</a> y lo charlamos.</p>
+    </div>
+
+    <div class="lista">
+      {preguntas.map((p, i) => (
+        <details class="pregunta" open={i === 0}>
+          <summary>
+            <span>{p.pregunta}</span>
+            <span class="icono" aria-hidden="true"></span>
+          </summary>
+          <div class="respuesta">
+            {p.respuesta.map((parrafo) => <p>{parrafo}</p>)}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>
+
+<style>
+  .preguntas {
+    display: grid;
+    grid-template-columns: 4fr 7fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .encabezado { position: sticky; top: 100px; margin-bottom: 0; }
+  .encabezado a { color: var(--verde-seco-oscuro); font-weight: 700; }
+
+  .lista { display: grid; gap: 0.75rem; }
+  .pregunta {
+    background: var(--blanco-hueso);
+    border-radius: var(--radio);
+    border: 1px solid rgb(139 107 79 / 0.15);
+    transition: box-shadow 0.2s;
+  }
+  .pregunta[open] { box-shadow: var(--sombra); }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.15rem 1.4rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--fuente-titulos);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--verde-seco-oscuro); }
+
+  /* Ícono + que se convierte en − al abrir */
+  .icono {
+    position: relative;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--verde-seco);
+  }
+  .icono::before,
+  .icono::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 12px;
+    height: 2px;
+    background: var(--blanco);
+    translate: -50% -50%;
+    transition: rotate 0.25s;
+  }
+  .icono::after { rotate: 90deg; }
+  .pregunta[open] .icono::after { rotate: 0deg; }
+
+  .respuesta { padding: 0 1.4rem 1.25rem; color: var(--texto-suave); }
+  .respuesta p { margin: 0; }
+  .respuesta p + p { margin-top: 0.85rem; }
+
+  @media (max-width: 860px) {
+    .preguntas { grid-template-columns: 1fr; }
+    .encabezado { position: static; }
+    summary { font-size: 1.2rem; padding: 1rem 1.1rem; }
+    .respuesta { padding: 0 1.1rem 1.1rem; }
+  }
+</style>

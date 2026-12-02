@@ -1,0 +1,98 @@
+---
+import type { Contenido, Servicio } from '../lib/types';
+
+interface Props {
+  texto: Contenido['serviciosTexto'];
+  servicios: Servicio[];
+}
+const { texto, servicios } = Astro.props;
+---
+
+<section id="servicios" class="seccion">
+  <div class="contenedor">
+    <div class="encabezado">
+      <span class="etiqueta">Sesiones</span>
+      <h2>{texto.titulo}</h2>
+      {texto.parrafos.map((p) => <p>{p}</p>)}
+    </div>
+
+    <ul class="servicios">
+      {servicios.map((s) => (
+        <li class="servicio">
+          <h3>{s.titulo}</h3>
+          <p>{s.descripcion}</p>
+          {s.incluye?.length > 0 && (
+            <ul class="servicio__incluye">
+              {s.incluye.map((i) => <li>{i}</li>)}
+            </ul>
+          )}
+          <div class="servicio__pie">
+            {s.precio && <span class="servicio__precio">{s.precio}</span>}
+            <a href={`#contacto`} class="servicio__link" data-servicio={s.titulo}>Reservar →</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .servicios {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+  }
+  .servicio {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.75rem;
+    background: var(--blanco);
+    border: 1px solid rgb(139 107 79 / 0.18);
+    border-top: 4px solid var(--verde-seco);
+    border-radius: var(--radio);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .servicio:hover { transform: translateY(-4px); box-shadow: var(--sombra); }
+  .servicio > p { color: var(--texto-suave); margin-top: 0; }
+  .servicio__incluye { padding: 0; margin: 0 0 1.5rem; list-style: none; font-size: 0.95rem; }
+  .servicio__incluye li { padding-left: 1.5rem; position: relative; margin-bottom: 0.35rem; }
+  .servicio__incluye li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--verde-seco);
+  }
+  .servicio__pie {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--beige);
+  }
+  .servicio__precio {
+    font-family: var(--fuente-titulos);
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+  }
+  .servicio__link { font-weight: 700; color: var(--verde-seco-oscuro); text-decoration: none; }
+  .servicio__link:hover { text-decoration: underline; }
+</style>
+
+<script>
+  // Al tocar "Consultar" en un servicio, se preselecciona en el formulario
+  document.querySelectorAll<HTMLAnchorElement>('[data-servicio]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const select = document.querySelector<HTMLSelectElement>('#servicio');
+      if (select) select.value = a.dataset.servicio!;
+    }),
+  );
+</script>

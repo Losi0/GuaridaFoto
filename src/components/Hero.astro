@@ -1,0 +1,64 @@
+---
+import type { Contenido } from '../lib/types';
+
+interface Props { hero: Contenido['hero'] }
+const { hero } = Astro.props;
+---
+
+<section id="inicio" class="hero">
+  <img
+    class="hero__fondo"
+    src={hero.imagen.srcGrande ?? hero.imagen.src}
+    alt={hero.imagen.alt}
+    width={hero.imagen.ancho}
+    height={hero.imagen.alto}
+    fetchpriority="high"
+  />
+  <div class="contenedor hero__contenido">
+    <span class="etiqueta">Fotografía de animales</span>
+    <h1>{hero.titulo}</h1>
+    <p>{hero.subtitulo}</p>
+    <div class="hero__acciones">
+      <a href="#contacto" class="boton">Reservá tu sesión</a>
+      <a href="#portfolio" class="boton boton--borde">Ver portfolio</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(100svh, 900px);
+    display: grid;
+    align-items: end;
+    color: var(--blanco-hueso);
+    overflow: hidden;
+  }
+  .hero__fondo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(74 54 40 / 0.35) 0%, rgb(74 54 40 / 0.15) 40%, rgb(52 37 27 / 0.8) 100%);
+  }
+  .hero__contenido {
+    position: relative;
+    z-index: 1;
+    padding-block: 9rem 6rem;
+    max-width: var(--ancho-max);
+  }
+  .etiqueta { color: var(--beige); }
+  h1 {
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 500;
+    max-width: 14ch;
+  }
+  p { font-size: 1.2rem; max-width: 40ch; margin: 0 0 2rem; opacity: 0.95; }
+  .hero__acciones { display: flex; flex-wrap: wrap; gap: 1rem; }
+</style>

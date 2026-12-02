@@ -1,0 +1,223 @@
+---
+import type { Contenido, Servicio } from '../lib/types';
+import { formatearTelefonoUY, linkInstagram, linkWhatsapp } from '../lib/enlaces';
+import Icono from './Icono.astro';
+
+interface Props {
+  contacto: Contenido['contacto'];
+  servicios: Servicio[];
+}
+const { contacto, servicios } = Astro.props;
+const whatsappLink = linkWhatsapp(contacto.whatsapp);
+const instagramLink = linkInstagram(contacto.instagram);
+---
+
+<section id="contacto" class="seccion contacto">
+  <div class="contenedor contacto__grid">
+    <div class="contacto__info">
+      <span class="etiqueta">Contacto</span>
+      <h2>Contame sobre tu compañero</h2>
+      <p>
+        Completá el formulario y te respondo a la brevedad para coordinar la sesión. Contame cómo se llama, cómo es y
+        qué tipo de fotos te gustaría.
+      </p>
+      <div class="contacto__redes">
+        {whatsappLink && (
+          <a href={whatsappLink} target="_blank" rel="noopener" class="red red--whatsapp">
+            <Icono nombre="whatsapp" tamano={26} />
+            <span>
+              <strong>Escribime por WhatsApp</strong>
+              <small>{formatearTelefonoUY(contacto.whatsapp!)}</small>
+            </span>
+          </a>
+        )}
+        {instagramLink && (
+          <a href={instagramLink} target="_blank" rel="noopener" class="red red--instagram">
+            <Icono nombre="instagram" tamano={26} />
+            <span>
+              <strong>Seguime en Instagram</strong>
+              <small>@{contacto.instagram!.replace(/^@/, '')}</small>
+            </span>
+          </a>
+        )}
+      </div>
+      <ul class="contacto__datos">
+        {contacto.zona && <li>📍 {contacto.zona}</li>}
+        {contacto.email && <li>✉️ <a href={`mailto:${contacto.email}`}>{contacto.email}</a></li>}
+      </ul>
+    </div>
+
+    <form class="form" data-form novalidate>
+      <div class="campo">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" name="nombre" type="text" autocomplete="name" required maxlength="100" />
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="150" />
+        </div>
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="40" />
+        </div>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="servicio">Servicio que te interesa</label>
+          <select id="servicio" name="servicio">
+            <option value="">Todavía no sé</option>
+            {servicios.map((s) => <option value={s.titulo}>{s.titulo}</option>)}
+          </select>
+        </div>
+        <div class="campo">
+          <label for="animal">Tu animal</label>
+          <input id="animal" name="animal" type="text" placeholder="Ej: Luna, perra de 3 años" maxlength="100" />
+        </div>
+      </div>
+      <div class="campo">
+        <label for="mensaje">Mensaje *</label>
+        <textarea id="mensaje" name="mensaje" rows="5" required maxlength="3000"></textarea>
+      </div>
+
+      <!-- Trampa para bots: los humanos no ven este campo -->
+      <div class="visualmente-oculto" aria-hidden="true">
+        <label for="sitio_web">No completar</label>
+        <input id="sitio_web" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <button type="submit" class="boton" data-enviar>Enviar mensaje</button>
+      <p class="form__estado" role="status" aria-live="polite" data-estado></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .contacto { background: var(--marron-oscuro); color: var(--blanco-hueso); }
+  .contacto .etiqueta { color: var(--verde-seco); }
+  .contacto__grid {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .contacto__info p { opacity: 0.85; }
+  .contacto__redes { display: grid; gap: 0.85rem; margin-top: 2rem; }
+  .red {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    border-radius: var(--radio);
+    text-decoration: none;
+    color: var(--blanco-hueso);
+    background: rgb(250 247 242 / 0.08);
+    border: 1px solid rgb(250 247 242 / 0.15);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .red:hover { background: rgb(250 247 242 / 0.16); transform: translateY(-2px); }
+  .red svg { flex-shrink: 0; }
+  .red--whatsapp svg { color: #25d366; }
+  .red--instagram svg { color: var(--beige); }
+  .red span { display: flex; flex-direction: column; line-height: 1.35; }
+  .red small { opacity: 0.75; font-size: 0.9rem; }
+  .contacto__datos { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.75rem; }
+  .contacto__datos a { color: var(--beige); }
+
+  .form {
+    background: var(--blanco-hueso);
+    color: var(--marron-oscuro);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--radio);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
+  }
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .campo { display: flex; flex-direction: column; margin-bottom: 1.1rem; }
+  label { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.35rem; }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--marron-claro);
+    border-radius: 10px;
+    background: var(--blanco);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  textarea { resize: vertical; }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--verde-seco);
+    box-shadow: 0 0 0 3px rgb(138 154 107 / 0.25);
+  }
+  [aria-invalid='true'] { border-color: #b4533c; }
+  .form .boton { width: 100%; margin-top: 0.5rem; }
+  .form__estado { margin: 1rem 0 0; font-weight: 600; min-height: 1.5em; }
+  .form__estado.ok { color: var(--verde-seco-oscuro); }
+  .form__estado.error { color: #b4533c; }
+
+  @media (max-width: 860px) {
+    .contacto__grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .fila { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const estado = form.querySelector<HTMLElement>('[data-estado]')!;
+  const enviar = form.querySelector<HTMLButtonElement>('[data-enviar]')!;
+
+  const mostrarEstado = (texto: string, tipo: 'ok' | 'error' | '' = '') => {
+    estado.textContent = texto;
+    estado.className = `form__estado ${tipo}`;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Validación en el navegador
+    let primerInvalido: HTMLElement | null = null;
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]').forEach((el) => {
+      const valido = el.checkValidity() && el.value.trim() !== '';
+      el.setAttribute('aria-invalid', String(!valido));
+      if (!valido && !primerInvalido) primerInvalido = el;
+    });
+    if (primerInvalido) {
+      (primerInvalido as HTMLElement).focus();
+      mostrarEstado('Revisá los campos marcados: nombre, un email válido y el mensaje son obligatorios.', 'error');
+      return;
+    }
+
+    enviar.disabled = true;
+    enviar.textContent = 'Enviando…';
+    mostrarEstado('');
+
+    try {
+      const res = await fetch('/api/contacto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      const datos = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(datos.error || 'No se pudo enviar');
+      form.reset();
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      mostrarEstado('¡Gracias! Recibí tu mensaje y te respondo pronto.', 'ok');
+    } catch (err) {
+      mostrarEstado(
+        err instanceof Error && err.message !== 'Failed to fetch'
+          ? err.message
+          : 'Hubo un problema al enviar. Probá de nuevo en unos minutos.',
+        'error',
+      );
+    } finally {
+      enviar.disabled = false;
+      enviar.textContent = 'Enviar mensaje';
+    }
+  });
+</script>

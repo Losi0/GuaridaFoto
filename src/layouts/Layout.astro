@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  imagen?: string;
+}
+
+const {
+  titulo = 'Guarida Fotografía',
+  descripcion = 'Fotos Guarida: fotografía de animales en Montevideo. Sesiones en domicilio o exteriores para perros, gatos y todos tus compañeros. Consultá por WhatsApp.',
+  imagen = '/ejemplos/hero.svg',
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imagenAbs = new URL(imagen, Astro.site);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icono-freddy-32.png" data-favicon />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icono-freddy-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#4A3628" />
+
+    <!-- Vista previa al compartir el link en WhatsApp, Instagram o Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:site_name" content="Fotos Guarida" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imagenAbs} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+
+    <script>
+      // Cuando el visitante se va a otra pestaña, el ícono cambia de Freddy a Mora
+      const favicon = document.querySelector<HTMLLinkElement>('link[data-favicon]')!;
+      const iconoNormal = '/icono-freddy-32.png';
+      const iconoAusente = '/icono-mora-32.png';
+
+      new Image().src = iconoAusente; // precarga, para que el cambio sea inmediato
+
+      document.addEventListener('visibilitychange', () => {
+        favicon.href = document.hidden ? iconoAusente : iconoNormal;
+      });
+    </script>
+  </body>
+</html>
